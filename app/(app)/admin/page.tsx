@@ -104,10 +104,13 @@ export default async function AdminPage() {
               />
               <input
                 name="video_url"
-                placeholder="URL de YouTube o Vimeo"
+                placeholder="URL de YouTube, Vimeo o Google Drive"
                 required
                 className="rounded-md border border-[var(--border)] bg-transparent px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
               />
+              <p className="text-xs text-[var(--muted)]">
+                Para Drive: subí el video, compartilo como &quot;Cualquiera con el enlace&quot; y pegá esa URL acá.
+              </p>
               <textarea
                 name="description"
                 placeholder="Descripción (opcional)"

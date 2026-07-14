@@ -19,6 +19,12 @@ export function getEmbedUrl(videoUrl: string): string | null {
       if (id) return `https://player.vimeo.com/video/${id}`
     }
 
+    if (url.hostname.includes('drive.google.com')) {
+      const fileMatch = url.pathname.match(/\/file\/d\/([^/]+)/)
+      const id = fileMatch ? fileMatch[1] : url.searchParams.get('id')
+      if (id) return `https://drive.google.com/file/d/${id}/preview`
+    }
+
     return null
   } catch {
     return null
