@@ -6,11 +6,11 @@ import {
   deleteSection,
   deleteVideo,
   moveVideo,
-  uploadResourceFile,
   addResourceLink,
   deleteResource,
 } from '@/app/actions/admin'
 import SubmitButton from './submit-button'
+import ResourceUploadForm from './resource-upload-form'
 
 export default async function AdminPage() {
   const profile = await getProfile()
@@ -151,25 +151,7 @@ export default async function AdminPage() {
             )}
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <form action={uploadResourceFile} className="flex flex-1 flex-col gap-2">
-                <input type="hidden" name="section_id" value={section.id} />
-                <input
-                  name="title"
-                  placeholder="Título del archivo"
-                  required
-                  className="rounded-md border border-[var(--border)] bg-transparent px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
-                />
-                <input
-                  type="file"
-                  name="file"
-                  required
-                  className="rounded-md border border-[var(--border)] bg-transparent px-3 py-2 text-sm text-[var(--foreground)] file:mr-2 file:rounded file:border-0 file:bg-[var(--primary)] file:text-[var(--primary-foreground)] file:px-2 file:py-1"
-                />
-                <p className="text-xs text-[var(--muted)]">Word, Excel, PDF, etc. Máx. 20 MB.</p>
-                <SubmitButton className="self-start rounded-md border border-[var(--border)] text-[var(--foreground)] px-3 py-1.5 text-sm font-medium">
-                  Subir archivo
-                </SubmitButton>
-              </form>
+              <ResourceUploadForm sectionId={section.id} />
 
               <form action={addResourceLink} className="flex flex-1 flex-col gap-2">
                 <input type="hidden" name="section_id" value={section.id} />

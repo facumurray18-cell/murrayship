@@ -61,24 +61,19 @@ export async function deleteVideo(videoId: string) {
   revalidatePath('/', 'layout')
 }
 
-const MAX_RESOURCE_FILE_SIZE = 20 * 1024 * 1024 // 20 MB
-
-export async function uploadResourceFile(formData: FormData) {
+// El archivo se sube directo del navegador a Supabase Storage (ver
+// resource-upload-form.tsx) para no pasar por el límite de tamaño de
+// request de las Server Actions / funciones serverless de Vercel. Esta
+// acción solo guarda la referencia una vez que el archivo ya está subido.
+export async function createResourceRecord(
+  sectionId: string,
+  title: string,
+  storagePath: string
+) {
   await requireAdmin()
-  const sectionId = String(formData.get('section_id') ?? '')
-  const title = String(formData.get('title') ?? '').trim()
-  const file = formData.get('file')
-  if (!sectionId || !title || !(file instanceof File) || file.size === 0) return
-  if (file.size > MAX_RESOURCE_FILE_SIZE) return
+  if (!sectionId || !title.trim() || !storagePath) return { ok: false }
 
   const supabase = await createClient()
-  const storagePath = `${sectionId}/${crypto.randomUUID()}-${file.name}`
-
-  const { error: uploadError } = await supabase.storage
-    .from('resources')
-    .upload(storagePath, file)
-  if (uploadError) return
-
   const { data: publicUrl } = supabase.storage.from('resources').getPublicUrl(storagePath)
 
   const { count } = await supabase
@@ -86,9 +81,9 @@ export async function uploadResourceFile(formData: FormData) {
     .select('*', { count: 'exact', head: true })
     .eq('section_id', sectionId)
 
-  await supabase.from('resources').insert({
+  const { error } = await supabase.from('resources').insert({
     section_id: sectionId,
-    title,
+    title: title.trim(),
     type: 'file',
     url: publicUrl.publicUrl,
     storage_path: storagePath,
@@ -96,6 +91,7 @@ export async function uploadResourceFile(formData: FormData) {
   })
 
   revalidatePath('/', 'layout')
+  return { ok: !error }
 }
 
 export async function addResourceLink(formData: FormData) {
